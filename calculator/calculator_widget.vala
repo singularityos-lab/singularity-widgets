@@ -1,4 +1,4 @@
-using Gtk;
+using Sit;
 using GLib;
 using Singularity;
 
@@ -23,7 +23,7 @@ namespace SingularityCalculatorWidget {
             }
         }
         private WidgetSize[] _sizes;
-        public Gtk.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
+        public Sit.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
             return new CalculatorInstance(size);
         }
     }
@@ -33,8 +33,8 @@ namespace SingularityCalculatorWidget {
      * supports + − × ÷ % parentheses and decimals; that's enough for
      * a widget - the full app handles power users.
      */
-    public class CalculatorInstance : Gtk.Box {
-        private Gtk.Label display_lbl;
+    public class CalculatorInstance : Sit.Box {
+        private Sit.Label display_lbl;
         private string expr = "";
         private bool overwrite_on_digit = false;
 
@@ -47,7 +47,7 @@ namespace SingularityCalculatorWidget {
             // Make the whole widget fill its cell.
             hexpand = true; vexpand = true;
 
-            display_lbl = new Gtk.Label("0");
+            display_lbl = new Sit.Label("0");
             display_lbl.add_css_class("overview-calc-display");
             display_lbl.add_css_class("title-1");
             display_lbl.halign = Align.END;
@@ -59,7 +59,7 @@ namespace SingularityCalculatorWidget {
             display_lbl.max_width_chars = 12;
             base.append(display_lbl);
 
-            var grid = new Gtk.Grid();
+            var grid = new Sit.Grid();
             grid.column_spacing = 4;
             grid.row_spacing = 4;
             grid.row_homogeneous = true;
@@ -105,9 +105,9 @@ namespace SingularityCalculatorWidget {
             render();
         }
 
-        private void add_btn(Gtk.Grid g, string label, int col, int row,
+        private void add_btn(Sit.Grid g, string label, int col, int row,
                               string css_kind, owned VoidFunc cb) {
-            var b = new Gtk.Button.with_label(label);
+            var b = new Sit.Button.with_label(label);
             b.add_css_class("overview-calc-btn");
             b.add_css_class("overview-calc-" + css_kind);
             b.clicked.connect(() => cb());

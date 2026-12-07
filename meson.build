@@ -3,7 +3,7 @@ project('singularity-widgets', ['vala', 'c'],
   meson_version: '>= 0.59.0'
 )
 
-gtk_dep = dependency('gtk4')
+gtk_dep = dependency('sit-1')
 gee_dep = dependency('gee-0.8')
 
 libsingularity_dep = dependency('singularity-1.0',

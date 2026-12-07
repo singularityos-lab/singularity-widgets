@@ -1,4 +1,4 @@
-using Gtk;
+using Sit;
 using GLib;
 using Singularity;
 
@@ -27,14 +27,14 @@ namespace SingularityBuiltinWidgets {
             }
         }
         private WidgetSize[] _sizes;
-        public Gtk.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
+        public Sit.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
             return new ClockInstance(size);
         }
     }
 
-    public class ClockInstance : Gtk.Box {
-        private Gtk.Label time_lbl;
-        private Gtk.Label date_lbl;
+    public class ClockInstance : Sit.Box {
+        private Sit.Label time_lbl;
+        private Sit.Label date_lbl;
         private uint tick_id = 0;
 
         public ClockInstance(WidgetSize size) {
@@ -50,14 +50,14 @@ namespace SingularityBuiltinWidgets {
             vexpand = true;
 
             // Inner content is centred inside the filled background.
-            var inner = new Gtk.Box(Orientation.VERTICAL, 4);
+            var inner = new Sit.Box(Orientation.VERTICAL, 4);
             inner.halign = Align.CENTER;
             inner.valign = Align.CENTER;
             inner.hexpand = true; inner.vexpand = true;
             inner.margin_start = 16; inner.margin_end = 16;
             inner.margin_top  = 12; inner.margin_bottom = 12;
 
-            time_lbl = new Gtk.Label("");
+            time_lbl = new Sit.Label("");
             time_lbl.add_css_class("title-1");
             time_lbl.add_css_class("overview-clock-time");
             time_lbl.halign = Align.CENTER;
@@ -65,7 +65,7 @@ namespace SingularityBuiltinWidgets {
             time_lbl.use_markup = true;
             inner.append(time_lbl);
 
-            date_lbl = new Gtk.Label("");
+            date_lbl = new Sit.Label("");
             date_lbl.add_css_class("dim-label");
             date_lbl.halign = Align.CENTER;
             date_lbl.hexpand = true;
@@ -113,18 +113,18 @@ namespace SingularityBuiltinWidgets {
             }
         }
         private WidgetSize[] _sizes;
-        public Gtk.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
+        public Sit.Widget create_instance(string instance_id, WidgetSize size, Variant? config) {
             return new SystemStatsInstance(size);
         }
     }
 
-    public class SystemStatsInstance : Gtk.Box {
-        private Gtk.LevelBar cpu_bar;
-        private Gtk.LevelBar ram_bar;
-        private Gtk.Label cpu_lbl;
-        private Gtk.Label ram_lbl;
-        private Gtk.Label bat_lbl;
-        private Gtk.LevelBar bat_bar;
+    public class SystemStatsInstance : Sit.Box {
+        private Sit.LevelBar cpu_bar;
+        private Sit.LevelBar ram_bar;
+        private Sit.Label cpu_lbl;
+        private Sit.Label ram_lbl;
+        private Sit.Label bat_lbl;
+        private Sit.LevelBar bat_bar;
         private uint poll_id = 0;
         private uint64 last_total = 0;
         private uint64 last_idle = 0;
@@ -137,10 +137,10 @@ namespace SingularityBuiltinWidgets {
             margin_top = 12; margin_bottom = 12;
             valign = Align.CENTER;
 
-            cpu_bar = new Gtk.LevelBar.for_interval(0, 100);
-            ram_bar = new Gtk.LevelBar.for_interval(0, 100);
-            cpu_lbl = new Gtk.Label("CPU 0%");
-            ram_lbl = new Gtk.Label("RAM 0%");
+            cpu_bar = new Sit.LevelBar.for_interval(0, 100);
+            ram_bar = new Sit.LevelBar.for_interval(0, 100);
+            cpu_lbl = new Sit.Label("CPU 0%");
+            ram_lbl = new Sit.Label("RAM 0%");
             cpu_lbl.add_css_class("caption");
             ram_lbl.add_css_class("caption");
             cpu_lbl.halign = Align.START; cpu_lbl.hexpand = true;
@@ -152,8 +152,8 @@ namespace SingularityBuiltinWidgets {
             // Battery - only added if a /sys/class/power_supply/BAT* exists.
             bat_dir = find_battery();
             if (bat_dir != null) {
-                bat_bar = new Gtk.LevelBar.for_interval(0, 100);
-                bat_lbl = new Gtk.Label("BAT 0%");
+                bat_bar = new Sit.LevelBar.for_interval(0, 100);
+                bat_lbl = new Sit.Label("BAT 0%");
                 bat_lbl.add_css_class("caption");
                 bat_lbl.halign = Align.START; bat_lbl.hexpand = true;
                 append(row(bat_lbl, bat_bar));
@@ -166,8 +166,8 @@ namespace SingularityBuiltinWidgets {
             });
         }
 
-        private Gtk.Widget row(Gtk.Widget label, Gtk.Widget bar) {
-            var b = new Gtk.Box(Orientation.VERTICAL, 2);
+        private Sit.Widget row(Sit.Widget label, Sit.Widget bar) {
+            var b = new Sit.Box(Orientation.VERTICAL, 2);
             b.append(label);
             b.append(bar);
             return b;
