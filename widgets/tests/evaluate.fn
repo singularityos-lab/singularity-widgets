@@ -1,28 +1,30 @@
 package widgets
 
+fn expect(held bool, what String) void { if !held { fail(what) } }
+
 fn gives(source String, wanted f64) bool {
     const value = Evaluate(source) else { return false }
     value == wanted
 }
 
 test "/widgets/evaluate" {
-    assert(gives("1+2*3", 7.0))
-    assert(gives("(1+2)*3", 9.0))
-    assert(gives(" 10 / 4 - 1 ", 1.5))
-    assert(gives("-2*-3", 6.0))
-    assert(gives("7%4", 3.0))
-    assert(gives("-7%4", 1.0))
-    assert(gives("50%", 0.5))
-    assert(gives("50%*2", 1.0))
-    assert(gives("(2+3", 5.0))
+    expect(gives("1+2*3", 7.0), "gives('1+2*3', 7.0)")
+    expect(gives("(1+2)*3", 9.0), "gives('(1+2)*3', 9.0)")
+    expect(gives(" 10 / 4 - 1 ", 1.5), "gives(' 10 / 4 - 1 ', 1.5)")
+    expect(gives("-2*-3", 6.0), "gives('-2*-3', 6.0)")
+    expect(gives("7%4", 3.0), "gives('7%4', 3.0)")
+    expect(gives("-7%4", 1.0), "gives('-7%4', 1.0)")
+    expect(gives("50%", 0.5), "gives('50%', 0.5)")
+    expect(gives("50%*2", 1.0), "gives('50%*2', 1.0)")
+    expect(gives("(2+3", 5.0), "gives('(2+3', 5.0)")
 }
 
 test "/widgets/evaluate-errors" {
-    for source in ["", "1/0", "1+", "2x", "3)"] { assert(Evaluate(source).IsNone()) }
+    for source in ["", "1/0", "1+", "2x", "3)"] { expect(Evaluate(source).IsNone(), "Evaluate(source).IsNone()") }
 }
 
 test "/widgets/result" {
-    assert(calculatorResultText(9.0) == "9")
-    assert(calculatorResultText(0.5) == "0.5")
-    assert(calculatorResultText(1.0 / 3.0) == "0.3333333333")
+    expect(calculatorResultText(9.0) == "9", "calculatorResultText(9.0) == '9'")
+    expect(calculatorResultText(0.5) == "0.5", "calculatorResultText(0.5) == '0.5'")
+    expect(calculatorResultText(1.0 / 3.0) == "0.3333333333", "calculatorResultText(1.0 / 3.0) == '0.3333333333'")
 }
