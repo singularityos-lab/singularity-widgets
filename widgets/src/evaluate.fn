@@ -1,0 +1,94 @@
+package widgets
+
+import reals
+import sinty
+import std.text
+import texts
+
+struct calculatorReader {
+    source String
+    at u64
+    failed bool
+
+    fn peek(self) u64 {
+        if self.at >= text.ByteLen(self.source) return 0
+        texts.ByteAt(self.source, self.at)
+    }
+
+    /// Skips white space and returns the next byte, 0 at the end.
+    fn next(&self) u64 {
+        while texts.Blank(self.peek()) { self.at += 1 }
+        self.peek()
+    }
+
+    fn sum(&self) f64 {
+        var value = self.product()
+        while !self.failed {
+            const next = self.next()
+            if next != 43 && next != 45 break
+            self.at += 1
+            const right = self.product()
+            if next == 43 { value += right } else { value -= right }
+        }
+        value
+    }
+
+    fn product(&self) f64 {
+        var value = self.factor()
+        while !self.failed {
+            const next = self.next()
+            if next != 42 && next != 47 && next != 37 break
+            self.at += 1
+            if next == 37 && !calculatorStartsFactor(self.peek()) {
+                value = value / 100.0
+                continue
+            }
+            const right = self.factor()
+            if next == 42 { value *= right }
+            if next == 47 {
+                if right == 0.0 {
+                    self.failed = true
+                    return 0.0
+                }
+                value = value / right
+            }
+            if next == 37 { value = value - reals.Floor(value / right) * right }
+        }
+        value
+    }
+
+    fn factor(&self) f64 {
+        const next = self.next()
+        if next == 40 {
+            self.at += 1
+            const value = self.sum()
+            if self.next() == 41 { self.at += 1 }
+            return value
+        }
+        if next == 45 || next == 43 {
+            self.at += 1
+            const value = self.factor()
+            return if next == 45 { -value } else { value }
+        }
+        if !calculatorIsNumber(next) {
+            self.failed = true
+            return 0.0
+        }
+        const start = self.at
+        while calculatorIsNumber(self.peek()) { self.at += 1 }
+        sinty.ParseDouble(texts.Slice(self.source, start, self.at))
+    }
+}
+
+fn calculatorIsNumber(byte u64) bool { byte == 46 || byte >= 48 && byte <= 57 }
+
+fn calculatorStartsFactor(byte u64) bool { byte == 40 || byte == 45 || byte == 43 || calculatorIsNumber(byte) }
+
+/// Evaluates sums, products, remainders, percentages and parentheses; none when the text is not an expression.
+fn Evaluate(source String) Option<f64> {
+    var reader = calculatorReader { source = text.Copy(source) at = 0 failed = false }
+    const value = reader.sum()
+    discard reader.next()
+    if reader.failed || reader.at < text.ByteLen(source) return .None
+    .Some(value)
+}

@@ -1,0 +1,1 @@
+option('legacy_vala', type: 'boolean', value: false, description: 'Build the widget modules from the Vala sources')

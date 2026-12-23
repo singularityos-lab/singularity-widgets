@@ -1,0 +1,28 @@
+package widgets
+
+fn gives(source String, wanted f64) bool {
+    const value = Evaluate(source) else { return false }
+    value == wanted
+}
+
+test "/widgets/evaluate" {
+    assert(gives("1+2*3", 7.0))
+    assert(gives("(1+2)*3", 9.0))
+    assert(gives(" 10 / 4 - 1 ", 1.5))
+    assert(gives("-2*-3", 6.0))
+    assert(gives("7%4", 3.0))
+    assert(gives("-7%4", 1.0))
+    assert(gives("50%", 0.5))
+    assert(gives("50%*2", 1.0))
+    assert(gives("(2+3", 5.0))
+}
+
+test "/widgets/evaluate-errors" {
+    for source in ["", "1/0", "1+", "2x", "3)"] { assert(Evaluate(source).IsNone()) }
+}
+
+test "/widgets/result" {
+    assert(calculatorResultText(9.0) == "9")
+    assert(calculatorResultText(0.5) == "0.5")
+    assert(calculatorResultText(1.0 / 3.0) == "0.3333333333")
+}

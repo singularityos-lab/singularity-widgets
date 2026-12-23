@@ -1,0 +1,82 @@
+package widgets
+
+import sinty
+import sinty.collections as col
+import sit
+import sit.gio as gio
+
+fn widgetSizes(sizes [sinty.WidgetSize]) col.Vec<sinty.WidgetSize> {
+    var list = col.NewVec<sinty.WidgetSize>()
+    var index usize = 0
+    while index < len(sizes) {
+        list.Push(sizes[index])
+        index += 1
+    }
+    list
+}
+
+/// A provider whose instances cannot be configured.
+fn widgetProvider(
+    id String, owner String, name String, icon String, sizes col.Vec<sinty.WidgetSize>, $create fn(sinty.WidgetSize) sit.WidgetRef
+) sinty.OverviewWidgetProvider {
+    sinty.NewOverviewWidgetProvider(id, owner, name, icon, sizes,
+        fn(instance String, size sinty.WidgetSize, $config Option<sinty.Variant>) sit.WidgetRef capture($create) {
+            discard instance
+            discard config
+            create(size)
+        },
+        fn(instance String) void { discard instance },
+        fn(instance String) bool {
+            discard instance
+            false
+        })
+}
+
+fn widgetLabel(value String, classes [String]) sit.Label {
+    const label = sit.NewLabel(value)
+    var index usize = 0
+    while index < len(classes) {
+        label.AddCssClass(classes[index])
+        index += 1
+    }
+    label
+}
+
+fn widgetMargins(widget sit.Widget, horizontal i32, vertical i32) void {
+    widget.SetMarginStart(horizontal)
+    widget.SetMarginEnd(horizontal)
+    widget.SetMarginTop(vertical)
+    widget.SetMarginBottom(vertical)
+}
+
+fn widgetExpand(widget sit.Widget) void {
+    widget.SetHexpand(true)
+    widget.SetVexpand(true)
+}
+
+fn minuteDelay() u32 {
+    const minute i64 = 60000
+    const wait = minute - gio.GetRealTime() / 1000 % minute
+    if wait < 500 return 500
+    match u32.From(wait) {
+        Ok(delay): delay
+        Err(_): 60000
+    }
+}
+
+/// Runs update now, then at the start of every minute until the widget goes away.
+fn everyMinute(widget sit.Widget, $update fn() void) void {
+    update()
+    const shown = widget.AsWidget()
+    discard sit.AddTimeout(sit.PriorityDefault(), minuteDelay(), fn() bool capture($shown, $update) {
+        if !shown.IsAlive() return false
+        update()
+        const watched = shown.AsWidget()
+        const timer = sit.AddTimeout(sit.PriorityDefault(), 60000, fn() bool capture($update) {
+            update()
+            true
+        })
+        discard watched.OnDestroy(fn() void capture(timer) { discard sit.RemoveSource(timer) })
+        false
+    })
+}
