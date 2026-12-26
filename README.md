@@ -1,12 +1,12 @@
-# Singularity Widgets
+# Sinty Widgets
 
 > [!IMPORTANT]
 > Report bugs and request features in the
-> [Singularity Desktop tracker](https://github.com/singularityos-lab/singularity-desktop/issues/new/choose).
+> [Sinty Desktop tracker](https://github.com/singularityos-lab/singularity-desktop/issues/new/choose).
 
-Built-in dashboard widgets for the Singularity Desktop Environment.
+Built-in dashboard widgets for the Sinty Desktop Environment.
 
-Not every widget lives here: extended Singularity apps expose their own
+Not every widget lives here: extended Sinty apps expose their own
 widgets alongside the app.
 
 ## License
